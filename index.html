@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odin Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main">
+        <div class="display-section">
+
+            <div class="display" id="main-display">104+4</div>
+            <div class="display" id="secondary-display">108</div>
+
+        </div>
+        <div class="butons-section">
+
+            <div class="top-row">
+                <button id="ac-btn">AC</button>
+                <button id="power-btn" class="op-btn special-operators">
+                    <span>
+                        X<sup>n</sup>
+                    </span>
+                </button>
+                <button id="sqrt-btn" class="op-btn special-operators">√x</button>
+                <button id="div-btn" class="op-btn">÷</button>
+            </div>
+
+            <div class="central-area">
+
+                <div class="central-numbers">
+                    <button class="num-btn">7</button>
+                    <button class="num-btn">8</button>
+                    <button class="num-btn">9</button>
+                    <button class="num-btn">4</button>
+                    <button class="num-btn">5</button>
+                    <button class="num-btn">6</button>
+                    <button class="num-btn">1</button>
+                    <button class="num-btn">2</button>
+                    <button class="num-btn">3</button>
+                    <button class="num-btn">0</button>
+                    <button id="dot-btn">.</button>
+                    <button id="back-btn"><img src="images/backspace.svg" id="backspace-img" alt="backspace"></button>
+                </div>
+                <div class="central-operators">
+                    <button class="op-btn" id="multiply-btn">×</button>
+                    <button class="op-btn" id="subtract-btn">-</button>
+                    <button class="op-btn" id="add-btn">+</button>
+                    <button id="equals-btn">=</button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
