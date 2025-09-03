@@ -165,6 +165,10 @@ function clear() {
 allClearButton.addEventListener('click', clear)
 
 function backSpace() {
+
+    if (errorOccured) secondDisplay.textContent = ''
+
+    mainDisplay.style.color = mainDisplayColor
     let displayContent = mainDisplay.textContent.split('')
     displayContent.pop()
     mainDisplay.textContent = displayContent.join('')
@@ -197,8 +201,17 @@ equalsToButton.addEventListener('click', () => {
         if (currentEquationArr.length === 2 && currentEquationArr[1] !== '') {
             const [a, b] = currentEquationArr
             const result = operate(a, b, lastOperatorUsed)
-            mainDisplay.textContent = result
-            mainDisplay.style.color = secondDisplayColor
+
+            if (typeof result === 'number') {
+                mainDisplay.textContent = result
+                mainDisplay.style.color = secondDisplayColor
+            }
+            else {
+                errorOccured = true
+                mainDisplay.style.color = errorColor
+                secondDisplay.style.color = errorColor
+                secondDisplay.textContent = result
+            }
 
             equalsToPressed = true
         }
