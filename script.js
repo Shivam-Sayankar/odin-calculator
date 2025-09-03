@@ -27,14 +27,15 @@ const mainDisplayColor = "#E3E1E9"
 const secondDisplayColor = "#E5BAD8"
 const errorColor = "#FFB4AB"
 
-// 
+// required flags
 let lastOperatorUsed = ""
 let errorOccured = false
+let equalsToPressed = false
 
 numberButtons.forEach(numBtn => {
     numBtn.addEventListener('click', (e) => {
 
-        if (errorOccured) {
+        if (errorOccured || equalsToPressed) {
             clear()
             mainDisplay.style.color = mainDisplayColor
             secondDisplay.style.color = secondDisplayColor
@@ -48,7 +49,7 @@ numberButtons.forEach(numBtn => {
 const operators = document.querySelectorAll('.op-btn')
 operators.forEach(opBtn => {
     if (opBtn.className.includes("special-operators") === false) {
-        opBtn.addEventListener('click', (e) => {
+        opBtn.addEventListener('click', () => {
 
             console.log("lastOperatorUsed: ", lastOperatorUsed)
 
@@ -92,6 +93,10 @@ operators.forEach(opBtn => {
                 }
 
                 if (!errorOccured) {
+
+                    if (equalsToPressed) mainDisplay.style.color = mainDisplayColor
+                    equalsToPressed = false
+
                     mainDisplay.textContent += opBtn.textContent
                     lastOperatorUsed = opBtn.textContent
                 }
@@ -140,15 +145,21 @@ function multiply(a, b) {
 }
 
 function divide(a, b) {
-    if (b !== 0) return a / b;
+    if (b !== 0) {
+        let ans = (a / b).toFixed(4);
+        return parseFloat(ans)
+    }
     else return "Can't divide by 0"
 }
 
 function clear() {
     mainDisplay.textContent = ""
     secondDisplay.textContent = ""
+    mainDisplay.style.color = mainDisplayColor
+    secondDisplay.style.color = secondDisplayColor
     lastOperatorUsed = ""
     errorOccured = false
+    equalsToPressed = false
 }
 
 allClearButton.addEventListener('click', clear)
@@ -163,4 +174,34 @@ backSpaceButton.addEventListener('click', () => {
 
     if (mainDisplay.textContent !== '') backSpace()
 
+})
+
+equalsToButton.addEventListener('click', () => {
+    /*
+    1. solves the main display output
+    2. put the solution in the main display
+    3. displays in the color of secondary display
+
+    if the display has incomplete equation, then dont proceed
+
+    when = is pressed, it should solve the equation from main display
+        - then put it in main display itself, with new color
+    
+    if = is pressed when the equation is incomplete, then dont do anything
+    */
+
+
+    if (lastOperatorUsed !== '') { // if some equation exist
+        const currentEquationArr = mainDisplay.textContent.split(lastOperatorUsed)
+
+        if (currentEquationArr.length === 2 && currentEquationArr[1] !== '') {
+            const [a, b] = currentEquationArr
+            const result = operate(a, b, lastOperatorUsed)
+            mainDisplay.textContent = result
+            mainDisplay.style.color = secondDisplayColor
+
+            equalsToPressed = true
+        }
+
+    }
 })
