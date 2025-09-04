@@ -164,9 +164,63 @@ function clear() {
 
 allClearButton.addEventListener('click', clear)
 
+floatPointButton.addEventListener('click', () => {
+
+    /*
+    add . only if
+        - display is not empty
+        - there is no . in it already
+    
+
+    if the first num has it, we should still be able to add a . on the right num
+
+
+    handling cases
+
+    1. display is blank
+    1. theres only 1 number 
+    2. theres a number with an operator at the end
+    3. there are two numbers
+    */
+
+    // determing the case first
+    const mainDisplayText = mainDisplay.textContent
+
+    if (mainDisplayText !== '') {
+
+        if (lastOperatorUsed === '') { // no operater used yet
+            mainDisplay.textContent += '.'
+        }
+
+        else { // some operator was used
+
+            console.log(mainDisplayText.split(lastOperatorUsed))
+
+            // incomplete equation
+            if (mainDisplayText.endsWith(lastOperatorUsed)) {
+                console.log('do nothing')
+            }
+
+            // complete equation with two numbers
+            if (
+                mainDisplayText.split(lastOperatorUsed).length === 2 &&
+                mainDisplayText.split(lastOperatorUsed)[1] !== '' &&
+                !mainDisplayText.split(lastOperatorUsed)[1].includes('.')
+            ) {
+                mainDisplay.textContent += '.'
+            }
+
+        }
+
+    }
+})
+
 function backSpace() {
 
-    if (errorOccured) secondDisplay.textContent = ''
+    if (errorOccured) {
+        secondDisplay.textContent = ''
+        errorOccured = false
+    }
 
     mainDisplay.style.color = mainDisplayColor
     let displayContent = mainDisplay.textContent.split('')
