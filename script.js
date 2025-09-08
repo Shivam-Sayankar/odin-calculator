@@ -13,14 +13,10 @@ const powerButton = document.querySelector('#power-btn')
 const sqrtButton = document.querySelector('#sqrt-btn')
 
 // Operators
-const divisionButton = document.querySelector('#div-btn')
-const multiplyButton = document.querySelector('#multiply-btn')
-const subtractButton = document.querySelector('#subtract-btn')
-const additionButton = document.querySelector('#add-btn')
+const operatorsList = ['+', '-', '×', '÷']
 
 // Number buttons
 const numberButtons = document.querySelectorAll('.num-btn')
-// console.log(numberButtons)
 
 // Colors
 const mainDisplayColor = "#E3E1E9"
@@ -28,9 +24,59 @@ const secondDisplayColor = "#E5BAD8"
 const errorColor = "#FFB4AB"
 
 // required flags
-let lastOperatorUsed = ""
+let lastOperatorUsed = "-"
 let errorOccured = false
 let equalsToPressed = false
+
+
+function parseEquation(equation, operator) {
+    const operatorIndex = equation.indexOf(operator, 1)
+    const a = parseFloat(equation.slice(0, operatorIndex))
+    const b = parseFloat(equation.slice(operatorIndex + 1))
+    if (
+        operatorIndex === -1 ||
+        Number.isNaN(b)
+    ) {
+        return null // if the operator is not found in equation yet 
+    }
+    return [a, b]
+}
+
+function solveMainDisplayEquation(calledByEqualsTo = false) {
+
+    const display = mainDisplay.textContent
+    const parsed = parseEquation(display, lastOperatorUsed)
+
+    if (display === '' || lastOperatorUsed === '' || parsed === null) return
+
+    if (parsed !== null) {
+        const [a, b] = parsed
+        const result = operate(a, b, lastOperatorUsed)
+
+        if (typeof result === 'string') { // error messages
+            errorOccured = true
+            mainDisplay.style.color = errorColor
+            secondDisplay.style.color = errorColor
+            secondDisplay.textContent = result
+            lastOperatorUsed = ''
+        }
+
+        else { // typeof result === 'number'
+            mainDisplay.textContent = result
+            secondDisplay.textContent = `${a}${lastOperatorUsed}${b} = ${result}`
+
+            mainDisplay.style.color = mainDisplayColor
+            secondDisplay.style.color = secondDisplayColor
+
+            if (calledByEqualsTo) {
+                equalsToPressed = true
+                lastOperatorUsed = ''
+            }
+        }
+    }
+}
+
+powerButton.addEventListener('click', solveMainDisplayEquation)
 
 numberButtons.forEach(numBtn => {
     numBtn.addEventListener('click', (e) => {
@@ -53,56 +99,40 @@ operators.forEach(opBtn => {
 
             console.log("lastOperatorUsed: ", lastOperatorUsed)
 
-            if (mainDisplay.textContent !== '') { // dont add operators if display is empty
+            const operator = opBtn.textContent
+            const display = mainDisplay.textContent
 
-                // before adding a new operator to main display
-                // we need to simplify the existing operation on the display if any
+            if (display === '' && operator === '-') {
+                mainDisplay.textContent = '-'
+            }
 
-                // checking if there exist any operation on the display already, 
-                // before adding another operator
+            else if (display === '-') {
+                console.log('skip')
+                lastOperatorUsed = ''
+            }
+
+            else {
+
                 if (lastOperatorUsed !== '') {
-                    // main display is not empty and last used operator is not empty
-                    // which means equation exists on main display
+                    const parsed = parseEquation(display, lastOperatorUsed)
 
-                    let currentEquationArr = mainDisplay.textContent.split(lastOperatorUsed)
-
-                    if (currentEquationArr.length === 2 && currentEquationArr[1] !== '') {
-                        const [a, b] = currentEquationArr
-                        let prevOperationResult = operate(a, b, lastOperatorUsed)
-
-                        if (typeof prevOperationResult === 'number') {
-                            mainDisplay.textContent = prevOperationResult
-                            secondDisplay.textContent = `${currentEquationArr.join(lastOperatorUsed)} = ${prevOperationResult}`
-                        }
-
-                        else if (typeof prevOperationResult === 'string') {
-                            errorOccured = true
-                            mainDisplay.style.color = errorColor
-                            secondDisplay.style.color = errorColor
-                            secondDisplay.textContent = prevOperationResult
-                        }
-
+                    if (parsed !== null) {
+                        solveMainDisplayEquation(calledByEqualsTo = false)
                     }
 
-                    // if the last character is a operator already, but we want to change it to somethign else
-                    if (mainDisplay.textContent.endsWith(lastOperatorUsed)) {
-                        console.log(lastOperatorUsed, mainDisplay.textContent)
+                    else if (parsed === null && display.endsWith(lastOperatorUsed)) {
                         backSpace()
                     }
-
                 }
 
-                if (!errorOccured) {
-
+                if (mainDisplay.textContent !== '' && errorOccured === false) {
                     if (equalsToPressed) mainDisplay.style.color = mainDisplayColor
                     equalsToPressed = false
-
-                    mainDisplay.textContent += opBtn.textContent
-                    lastOperatorUsed = opBtn.textContent
+                    mainDisplay.textContent += operator
+                    lastOperatorUsed = operator
                 }
 
             }
-
         })
     }
 })
@@ -129,7 +159,6 @@ function operate(a, b, operator) {
         return divide(floatA, floatB)
     }
 }
-
 
 // Math functions
 function add(a, b) {
@@ -224,15 +253,15 @@ function backSpace() {
 
     mainDisplay.style.color = mainDisplayColor
     let displayContent = mainDisplay.textContent.split('')
-    displayContent.pop()
+    const removed = displayContent.pop()
     mainDisplay.textContent = displayContent.join('')
+
+    if (operatorsList.includes(removed)) {
+        lastOperatorUsed = ''
+    }
 }
 
-backSpaceButton.addEventListener('click', () => {
-
-    if (mainDisplay.textContent !== '') backSpace()
-
-})
+backSpaceButton.addEventListener('click', backSpace)
 
 equalsToButton.addEventListener('click', () => {
     /*
@@ -248,27 +277,5 @@ equalsToButton.addEventListener('click', () => {
     if = is pressed when the equation is incomplete, then dont do anything
     */
 
-
-    if (lastOperatorUsed !== '') { // if some equation exist
-        const currentEquationArr = mainDisplay.textContent.split(lastOperatorUsed)
-
-        if (currentEquationArr.length === 2 && currentEquationArr[1] !== '') {
-            const [a, b] = currentEquationArr
-            const result = operate(a, b, lastOperatorUsed)
-
-            if (typeof result === 'number') {
-                mainDisplay.textContent = result
-                mainDisplay.style.color = secondDisplayColor
-            }
-            else {
-                errorOccured = true
-                mainDisplay.style.color = errorColor
-                secondDisplay.style.color = errorColor
-                secondDisplay.textContent = result
-            }
-
-            equalsToPressed = true
-        }
-
-    }
+    solveMainDisplayEquation(calledByEqualsTo = true)
 })
