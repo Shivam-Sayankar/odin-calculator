@@ -10,10 +10,10 @@ const equalsToButton = document.querySelector('#equals-btn')
 
 // Special Operators
 const powerButton = document.querySelector('#power-btn')
-const sqrtButton = document.querySelector('#sqrt-btn')
+const negateButton = document.querySelector('#negate-btn')
 
 // Operators
-const operatorsList = ['+', '-', '×', '÷']
+const operatorsList = ['+', '-', '×', '÷', '^']
 
 // Number buttons
 const numberButtons = document.querySelectorAll('.num-btn')
@@ -24,7 +24,7 @@ const secondDisplayColor = "#E5BAD8"
 const errorColor = "#FFB4AB"
 
 // required flags
-let lastOperatorUsed = "-"
+let lastOperatorUsed = ''
 let errorOccured = false
 let equalsToPressed = false
 
@@ -93,49 +93,68 @@ numberButtons.forEach(numBtn => {
 
 const operators = document.querySelectorAll('.op-btn')
 operators.forEach(opBtn => {
-    // if (opBtn.className.includes("special-operators") === false) {
-    opBtn.addEventListener('click', () => {
+    if (opBtn.textContent !== '±') {
+        opBtn.addEventListener('click', () => {
 
-        console.log("lastOperatorUsed: ", lastOperatorUsed)
+            console.log("lastOperatorUsed: ", lastOperatorUsed)
 
-        const operator = opBtn.textContent.trim() === 'Xn' ? '^' : opBtn.textContent
-        const display = mainDisplay.textContent
+            const operator = opBtn.textContent.trim() === 'Xn' ? '^' : opBtn.textContent
+            const display = mainDisplay.textContent
 
-        if (display === '' && operator === '-') {
-            mainDisplay.textContent = '-'
-        }
-
-        else if (display === '-') {
-            console.log('skip')
-            lastOperatorUsed = ''
-        }
-
-        else {
-
-            if (lastOperatorUsed !== '') {
-                const parsed = parseEquation(display, lastOperatorUsed)
-
-                if (parsed !== null) {
-                    solveMainDisplayEquation(calledByEqualsTo = false)
-                }
-
-                else if (parsed === null && display.endsWith(lastOperatorUsed)) {
-                    backSpace()
-                }
+            if (display === '' && operator === '-') {
+                mainDisplay.textContent = '-'
             }
 
-            if (mainDisplay.textContent !== '' && errorOccured === false) {
-                if (equalsToPressed) mainDisplay.style.color = mainDisplayColor
-                equalsToPressed = false
-                mainDisplay.textContent += operator
-                lastOperatorUsed = operator
+            else if (display === '-') {
+                console.log('skip')
+                lastOperatorUsed = ''
             }
 
-        }
-    })
-    // }
+            else {
+
+                if (lastOperatorUsed !== '') {
+                    const parsed = parseEquation(display, lastOperatorUsed)
+
+                    if (parsed !== null) {
+                        solveMainDisplayEquation(calledByEqualsTo = false)
+                    }
+
+                    else if (parsed === null && display.endsWith(lastOperatorUsed)) {
+                        backSpace()
+                    }
+                }
+
+                if (mainDisplay.textContent !== '' && errorOccured === false) {
+                    if (equalsToPressed) mainDisplay.style.color = mainDisplayColor
+                    equalsToPressed = false
+                    mainDisplay.textContent += operator
+                    lastOperatorUsed = operator
+                }
+
+            }
+        })
+    }
 })
 
+negateButton.addEventListener('click', () => {
+    let display = mainDisplay.textContent
+
+    // doesnt work with empty string
+    if (display !== '') {
+
+        if (lastOperatorUsed === '') {
+
+            // single number
+            if (display.startsWith('-')) {
+                mainDisplay.textContent = display.slice(1) // index 1 to end
+            }
+
+            else {
+                mainDisplay.textContent = `-${display}`
+            }
+        }
+    }
+})
 
 function operate(a, b, operator) {
     let floatA = parseFloat(a)
@@ -209,6 +228,23 @@ function clear() {
     equalsToPressed = false
 }
 
+function backSpace() {
+
+    if (errorOccured) {
+        clear()
+        return
+    }
+
+    mainDisplay.style.color = mainDisplayColor
+    let displayContent = mainDisplay.textContent.split('')
+    const removed = displayContent.pop()
+    mainDisplay.textContent = displayContent.join('')
+
+    if (operatorsList.includes(removed)) {
+        lastOperatorUsed = ''
+    }
+}
+
 allClearButton.addEventListener('click', clear)
 
 floatPointButton.addEventListener('click', () => {
@@ -265,23 +301,6 @@ floatPointButton.addEventListener('click', () => {
         }
     }
 })
-
-function backSpace() {
-
-    if (errorOccured) {
-        clear()
-        return
-    }
-
-    mainDisplay.style.color = mainDisplayColor
-    let displayContent = mainDisplay.textContent.split('')
-    const removed = displayContent.pop()
-    mainDisplay.textContent = displayContent.join('')
-
-    if (operatorsList.includes(removed)) {
-        lastOperatorUsed = ''
-    }
-}
 
 backSpaceButton.addEventListener('click', backSpace)
 
