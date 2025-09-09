@@ -13,6 +13,10 @@ const powerButton = document.querySelector('#power-btn')
 const negateButton = document.querySelector('#negate-btn')
 
 // Operators
+const divideButton = document.querySelector('#div-btn')
+const multiplyButton = document.querySelector('#multiply-btn')
+const subtractButton = document.querySelector('#subtract-btn')
+const addButton = document.querySelector('#add-btn')
 const operatorsList = ['+', '-', '×', '÷', '^']
 
 // Number buttons
@@ -319,4 +323,37 @@ equalsToButton.addEventListener('click', () => {
     */
 
     solveMainDisplayEquation(calledByEqualsTo = true)
+})
+
+document.addEventListener('keydown', (e) => {
+    const key = e.key
+    let targetButton = null
+    console.log(key)
+
+    function simulateClick(button) {
+        button.classList.add('js-active')
+        button.click()
+        button.classList.remove('js-active')
+    }
+
+
+    if (key === 'c' || key === 'Escape') targetButton = allClearButton
+    else if (key === '^') targetButton = powerButton
+    else if (key === 'n') targetButton = negateButton
+    else if (key === '/') targetButton = divideButton
+    else if (key === '*') targetButton = multiplyButton
+    else if (key === '-') targetButton = subtractButton
+    else if (key === '+') targetButton = addButton
+    else if (key === '.') targetButton = floatPointButton
+    else if (key === 'Backspace') targetButton = backSpaceButton
+    else if (key === '=' || key === 'Enter') targetButton = equalsToButton
+
+    else if (Number.isNaN(key) === false) {
+        const digitButton = document.querySelector(`#num-${key}`)
+        targetButton = digitButton
+    }
+
+    if (targetButton) {
+        simulateClick(targetButton)
+    }
 })
