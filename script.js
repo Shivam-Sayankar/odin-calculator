@@ -93,47 +93,47 @@ numberButtons.forEach(numBtn => {
 
 const operators = document.querySelectorAll('.op-btn')
 operators.forEach(opBtn => {
-    if (opBtn.className.includes("special-operators") === false) {
-        opBtn.addEventListener('click', () => {
+    // if (opBtn.className.includes("special-operators") === false) {
+    opBtn.addEventListener('click', () => {
 
-            console.log("lastOperatorUsed: ", lastOperatorUsed)
+        console.log("lastOperatorUsed: ", lastOperatorUsed)
 
-            const operator = opBtn.textContent
-            const display = mainDisplay.textContent
+        const operator = opBtn.textContent.trim() === 'Xn' ? '^' : opBtn.textContent
+        const display = mainDisplay.textContent
 
-            if (display === '' && operator === '-') {
-                mainDisplay.textContent = '-'
-            }
+        if (display === '' && operator === '-') {
+            mainDisplay.textContent = '-'
+        }
 
-            else if (display === '-') {
-                console.log('skip')
-                lastOperatorUsed = ''
-            }
+        else if (display === '-') {
+            console.log('skip')
+            lastOperatorUsed = ''
+        }
 
-            else {
+        else {
 
-                if (lastOperatorUsed !== '') {
-                    const parsed = parseEquation(display, lastOperatorUsed)
+            if (lastOperatorUsed !== '') {
+                const parsed = parseEquation(display, lastOperatorUsed)
 
-                    if (parsed !== null) {
-                        solveMainDisplayEquation(calledByEqualsTo = false)
-                    }
-
-                    else if (parsed === null && display.endsWith(lastOperatorUsed)) {
-                        backSpace()
-                    }
+                if (parsed !== null) {
+                    solveMainDisplayEquation(calledByEqualsTo = false)
                 }
 
-                if (mainDisplay.textContent !== '' && errorOccured === false) {
-                    if (equalsToPressed) mainDisplay.style.color = mainDisplayColor
-                    equalsToPressed = false
-                    mainDisplay.textContent += operator
-                    lastOperatorUsed = operator
+                else if (parsed === null && display.endsWith(lastOperatorUsed)) {
+                    backSpace()
                 }
-
             }
-        })
-    }
+
+            if (mainDisplay.textContent !== '' && errorOccured === false) {
+                if (equalsToPressed) mainDisplay.style.color = mainDisplayColor
+                equalsToPressed = false
+                mainDisplay.textContent += operator
+                lastOperatorUsed = operator
+            }
+
+        }
+    })
+    // }
 })
 
 
@@ -157,6 +157,10 @@ function operate(a, b, operator) {
         lastOperatorUsed = "÷"
         return divide(floatA, floatB)
     }
+    else if (operator === '^') {
+        lastOperatorUsed = '^'
+        return power(a, b)
+    }
 }
 
 // Math functions
@@ -178,6 +182,21 @@ function divide(a, b) {
         return parseFloat(ans)
     }
     else return "Can't divide by 0"
+}
+
+function power(a, b) {
+    if (a === 0 && b === 0) {
+        return "0^0 is ambiguous"
+    }
+    else if (a === 0 && b < 0) {
+        return "Can't divide by 0"
+    }
+    else if (a < 0 && Number.isInteger(b) === false) {
+        return "Keep it real"
+    }
+    else {
+        return Math.pow(a, b)
+    }
 }
 
 function clear() {
@@ -223,7 +242,8 @@ floatPointButton.addEventListener('click', () => {
         mainDisplay.textContent = '-0.'
     }
 
-    else {
+    // display has some content
+    else if (!errorOccured) {
 
         // no operator used -> just one number present
         if (lastOperatorUsed === '') {
