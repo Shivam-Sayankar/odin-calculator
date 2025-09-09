@@ -67,16 +67,15 @@ function solveMainDisplayEquation(calledByEqualsTo = false) {
 
             mainDisplay.style.color = mainDisplayColor
             secondDisplay.style.color = secondDisplayColor
+        }
 
-            if (calledByEqualsTo) {
-                equalsToPressed = true
-                lastOperatorUsed = ''
-            }
+        if (calledByEqualsTo) {
+            equalsToPressed = true
+            lastOperatorUsed = ''
         }
     }
 }
 
-powerButton.addEventListener('click', solveMainDisplayEquation)
 
 numberButtons.forEach(numBtn => {
     numBtn.addEventListener('click', (e) => {
@@ -207,48 +206,51 @@ floatPointButton.addEventListener('click', () => {
     handling cases
 
     1. display is blank
-    1. theres only 1 number 
-    2. theres a number with an operator at the end
-    3. there are two numbers
+    2. display just has a negative sign
+    3. theres only 1 number 
+    4. theres a number with an operator at the end
+    5. there are two numbers
     */
 
-    // determing the case first
-    const mainDisplayText = mainDisplay.textContent
+    const display = mainDisplay.textContent
+    let currentNum = ''
 
-    if (mainDisplayText !== '') {
+    if (display === '') {
+        mainDisplay.textContent = '0.'
+    }
 
-        if (lastOperatorUsed === '') { // no operater used yet
-            mainDisplay.textContent += '.'
+    else if (display === '-') {
+        mainDisplay.textContent = '-0.'
+    }
+
+    else {
+
+        // no operator used -> just one number present
+        if (lastOperatorUsed === '') {
+            currentNum = display
         }
 
         else { // some operator was used
-
-            console.log(mainDisplayText.split(lastOperatorUsed))
-
-            // incomplete equation
-            if (mainDisplayText.endsWith(lastOperatorUsed)) {
-                console.log('do nothing')
-            }
-
-            // complete equation with two numbers
-            if (
-                mainDisplayText.split(lastOperatorUsed).length === 2 &&
-                mainDisplayText.split(lastOperatorUsed)[1] !== '' &&
-                !mainDisplayText.split(lastOperatorUsed)[1].includes('.')
-            ) {
-                mainDisplay.textContent += '.'
-            }
-
+            const displayEqArr = display.split(lastOperatorUsed)
+            currentNum = displayEqArr[displayEqArr.length - 1]
         }
 
+        // start of 2nd number
+        if (operatorsList.includes(display.slice(-1))) {
+            mainDisplay.textContent += '0.'
+        }
+
+        else if (currentNum.includes('.') === false) {
+            mainDisplay.textContent += '.'
+        }
     }
 })
 
 function backSpace() {
 
     if (errorOccured) {
-        secondDisplay.textContent = ''
-        errorOccured = false
+        clear()
+        return
     }
 
     mainDisplay.style.color = mainDisplayColor
