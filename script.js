@@ -80,6 +80,95 @@ function solveMainDisplayEquation(calledByEqualsTo = false) {
     }
 }
 
+function operate(a, b, operator) {
+    let floatA = parseFloat(a)
+    let floatB = parseFloat(b)
+
+    if (operator === "+") {
+        lastOperatorUsed = "+"
+        return add(floatA, floatB)
+    }
+    else if (operator === "-") {
+        lastOperatorUsed = "-"
+        return subtract(floatA, floatB)
+    }
+    else if (operator === "×") {
+        lastOperatorUsed = "×"
+        return multiply(floatA, floatB)
+    }
+    else if (operator === "÷") {
+        lastOperatorUsed = "÷"
+        return divide(floatA, floatB)
+    }
+    else if (operator === '^') {
+        lastOperatorUsed = '^'
+        return power(a, b)
+    }
+}
+
+// Math functions
+function add(a, b) {
+    return a + b;
+}
+
+function subtract(a, b) {
+    return a - b;
+}
+
+function multiply(a, b) {
+    return a * b;
+}
+
+function divide(a, b) {
+    if (b !== 0) {
+        let ans = (a / b).toFixed(4);
+        return parseFloat(ans)
+    }
+    else return "Can't divide by 0"
+}
+
+function power(a, b) {
+    if (a === 0 && b === 0) {
+        return "0⁰ is ambiguous"
+    }
+    else if (a === 0 && b < 0) {
+        return "Can't divide by 0"
+    }
+    else if (a < 0 && Number.isInteger(b) === false) {
+        return "Keep it real"
+    }
+    else {
+        return Math.pow(a, b)
+    }
+}
+
+function clear() {
+    mainDisplay.textContent = ""
+    secondDisplay.textContent = ""
+    mainDisplay.style.color = mainDisplayColor
+    secondDisplay.style.color = secondDisplayColor
+    lastOperatorUsed = ""
+    errorOccured = false
+    equalsToPressed = false
+}
+
+function backSpace() {
+    if (errorOccured) {
+        clear()
+        return
+    }
+
+    mainDisplay.style.color = mainDisplayColor
+    let displayContent = mainDisplay.textContent.split('')
+    const removed = displayContent.pop()
+    mainDisplay.textContent = displayContent.join('')
+
+    if (operatorsList.includes(removed)) {
+        lastOperatorUsed = ''
+    }
+}
+
+allClearButton.addEventListener('click', clear)
 
 numberButtons.forEach(numBtn => {
     numBtn.addEventListener('click', (e) => {
@@ -93,7 +182,6 @@ numberButtons.forEach(numBtn => {
         mainDisplay.textContent += e.target.textContent;
     })
 })
-
 
 const operators = document.querySelectorAll('.op-btn')
 operators.forEach(opBtn => {
@@ -160,117 +248,7 @@ negateButton.addEventListener('click', () => {
     }
 })
 
-function operate(a, b, operator) {
-    let floatA = parseFloat(a)
-    let floatB = parseFloat(b)
-
-    if (operator === "+") {
-        lastOperatorUsed = "+"
-        return add(floatA, floatB)
-    }
-    else if (operator === "-") {
-        lastOperatorUsed = "-"
-        return subtract(floatA, floatB)
-    }
-    else if (operator === "×") {
-        lastOperatorUsed = "×"
-        return multiply(floatA, floatB)
-    }
-    else if (operator === "÷") {
-        lastOperatorUsed = "÷"
-        return divide(floatA, floatB)
-    }
-    else if (operator === '^') {
-        lastOperatorUsed = '^'
-        return power(a, b)
-    }
-}
-
-// Math functions
-function add(a, b) {
-    return a + b;
-}
-
-function subtract(a, b) {
-    return a - b;
-}
-
-function multiply(a, b) {
-    return a * b;
-}
-
-function divide(a, b) {
-    if (b !== 0) {
-        let ans = (a / b).toFixed(4);
-        return parseFloat(ans)
-    }
-    else return "Can't divide by 0"
-}
-
-function power(a, b) {
-    if (a === 0 && b === 0) {
-        return "0^0 is ambiguous"
-    }
-    else if (a === 0 && b < 0) {
-        return "Can't divide by 0"
-    }
-    else if (a < 0 && Number.isInteger(b) === false) {
-        return "Keep it real"
-    }
-    else {
-        return Math.pow(a, b)
-    }
-}
-
-function clear() {
-    mainDisplay.textContent = ""
-    secondDisplay.textContent = ""
-    mainDisplay.style.color = mainDisplayColor
-    secondDisplay.style.color = secondDisplayColor
-    lastOperatorUsed = ""
-    errorOccured = false
-    equalsToPressed = false
-}
-
-function backSpace() {
-
-    if (errorOccured) {
-        clear()
-        return
-    }
-
-    mainDisplay.style.color = mainDisplayColor
-    let displayContent = mainDisplay.textContent.split('')
-    const removed = displayContent.pop()
-    mainDisplay.textContent = displayContent.join('')
-
-    if (operatorsList.includes(removed)) {
-        lastOperatorUsed = ''
-    }
-}
-
-allClearButton.addEventListener('click', clear)
-
 floatPointButton.addEventListener('click', () => {
-
-    /*
-    add . only if
-        - display is not empty
-        - there is no . in it already
-    
-
-    if the first num has it, we should still be able to add a . on the right num
-
-
-    handling cases
-
-    1. display is blank
-    2. display just has a negative sign
-    3. theres only 1 number 
-    4. theres a number with an operator at the end
-    5. there are two numbers
-    */
-
     const display = mainDisplay.textContent
     let currentNum = ''
 
@@ -308,34 +286,13 @@ floatPointButton.addEventListener('click', () => {
 
 backSpaceButton.addEventListener('click', backSpace)
 
-equalsToButton.addEventListener('click', () => {
-    /*
-    1. solves the main display output
-    2. put the solution in the main display
-    3. displays in the color of secondary display
+equalsToButton.addEventListener('click', () => solveMainDisplayEquation(calledByEqualsTo = true))
 
-    if the display has incomplete equation, then dont proceed
-
-    when = is pressed, it should solve the equation from main display
-        - then put it in main display itself, with new color
-    
-    if = is pressed when the equation is incomplete, then dont do anything
-    */
-
-    solveMainDisplayEquation(calledByEqualsTo = true)
-})
-
-document.addEventListener('keydown', (e) => {
+// Keyboard support
+function getTargetKey(e) {
     const key = e.key
     let targetButton = null
     console.log(key)
-
-    function simulateClick(button) {
-        button.classList.add('js-active')
-        button.click()
-        button.classList.remove('js-active')
-    }
-
 
     if (key === 'c' || key === 'Escape') targetButton = allClearButton
     else if (key === '^') targetButton = powerButton
@@ -348,12 +305,25 @@ document.addEventListener('keydown', (e) => {
     else if (key === 'Backspace') targetButton = backSpaceButton
     else if (key === '=' || key === 'Enter') targetButton = equalsToButton
 
-    else if (Number.isNaN(key) === false) {
+    else if (Number.isInteger(Number(key))) {
         const digitButton = document.querySelector(`#num-${key}`)
         targetButton = digitButton
     }
 
+    return targetButton
+}
+
+document.addEventListener('keydown', (e) => {
+    const targetButton = getTargetKey(e)
     if (targetButton) {
-        simulateClick(targetButton)
+        targetButton.classList.add('js-active')
+        targetButton.click()
+    }
+})
+
+document.addEventListener('keyup', (e) => {
+    const targetButton = getTargetKey(e)
+    if (targetButton) {
+        targetButton.classList.remove('js-active')
     }
 })

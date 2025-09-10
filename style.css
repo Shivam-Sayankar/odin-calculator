@@ -45,8 +45,11 @@ body {
 
 #main-display {
   padding-top: 50px;
-  font-size: 65px;
+  font-size: 70px;
   color: #e3e1e9;
+  white-space: nowrap;
+  overflow-x: scroll;
+  height: 180px;
 }
 
 #secondary-display {
@@ -104,9 +107,21 @@ button:active {
   filter: brightness(125%);
 }
 
+button.js-active {
+  filter: brightness(125%);
+}
+
 #ac-btn {
   background-color: #354075;
   color: #a1ace9;
+}
+
+#power-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-left: 15px;
+  padding-bottom: 10px;
 }
 
 .op-btn {
